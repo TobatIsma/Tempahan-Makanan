@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>Borang Tempahan</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      margin: 0; padding: 0;
+      display: flex; height: 100vh;
+      justify-content: center; align-items: center;
+    }
+    .form-container {
+      background: white; padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+      width: 100%; max-width: 450px;
+      text-align: center; animation: fadeIn 0.8s ease-in-out;
+    }
+    .form-container h2 { margin-bottom: 20px; color: #333; }
+    label { display: block; text-align: left; margin: 10px 0 5px; font-weight: 600; color: #555; }
+    input, textarea {
+      width: 100%; padding: 12px; margin-bottom: 15px;
+      border: 1px solid #ddd; border-radius: 10px; outline: none; transition: 0.3s;
+    }
+    input:focus, textarea:focus {
+      border-color: #fcb69f; box-shadow: 0 0 5px rgba(252,182,159,0.6);
+    }
+    .checkbox-group { text-align: left; margin-bottom: 15px; }
+    .checkbox-group label { font-weight: normal; margin-left: 5px; display: inline-block; }
+    button {
+      background: linear-gradient(135deg, #ff9a9e, #fecfef);
+      color: white; border: none; padding: 12px; width: 100%;
+      border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: 600; transition: 0.3s;
+    }
+    button:hover { background: linear-gradient(135deg, #f7797d, #FBD786); transform: scale(1.05); }
+    #status { margin-top: 15px; font-weight: bold; }
+    @keyframes fadeIn { from {opacity: 0; transform: translateY(-20px);} to {opacity: 1; transform: translateY(0);} }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Borang Tempahan</h2>
+    <form id="myForm">
+      <label>Nama:</label>
+      <input type="text" name="nama" required>
+
+      <label>Email:</label>
+      <input type="email" name="email" required>
+
+      <label>Telefon:</label>
+      <input type="tel" name="telefon">
+
+      <label>Alamat:</label>
+      <textarea name="alamat" rows="3" required></textarea>
+
+      <label>Pesanan:</label>
+      <div class="checkbox-group">
+        <input type="checkbox" name="pesanan" value="Nasi Lemak" data-price="5"> <label>Nasi Lemak (RM5)</label><br>
+        <input type="checkbox" name="pesanan" value="Teh Tarik" data-price="2"> <label>Teh Tarik (RM2)</label><br>
+        <input type="checkbox" name="pesanan" value="Roti Canai" data-price="3"> <label>Roti Canai (RM3)</label><br>
+        <input type="checkbox" name="pesanan" value="Mee Goreng" data-price="6"> <label>Mee Goreng (RM6)</label><br>
+      </div>
+
+      <p><strong>Total Harga: RM <span id="total">0</span></strong></p>
+
+      <button type="submit">Hantar Tempahan</button>
+    </form>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbzpm4k3Rrqd4ot_BH8rZCiIh_9GsPlINhkX375KACqMUdZ7Xta56BwxS_40Qfs0W8qH/exec"; // <-- Ganti dengan link Apps Script Web App (exec)
+    const form = document.getElementById("myForm");
+    const checkboxes = form.querySelectorAll("input[name=pesanan]");
+    const totalDisplay = document.getElementById("total");
+
+    // Kira jumlah bila checkbox berubah
+    checkboxes.forEach(cb => {
+      cb.addEventListener("change", () => {
+        let total = 0;
+        checkboxes.forEach(item => {
+          if (item.checked) {
+            total += parseFloat(item.dataset.price);
+          }
+        });
+        totalDisplay.innerText = total;
+      });
+    });
+
+    // Bila submit form
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+
+      const pesananList = [];
+      let totalHarga = 0;
+
+      checkboxes.forEach(cb => {
+        if (cb.checked) {
+          pesananList.push(cb.value);
+          totalHarga += parseFloat(cb.dataset.price);
+        }
+      });
+
+      const data = {
+        nama: form.nama.value,
+        email: form.email.value,
+        telefon: form.telefon.value,
+        alamat: form.alamat.value,
+        harga: totalHarga,
+        pesanan: pesananList
+      };
+
+      fetch(scriptURL, {
+        method: "POST",
+        body: JSON.stringify(data)
+      })
+      .then(res => document.getElementById("status").innerText = "✅ Tempahan berjaya dihantar!")
+      .catch(err => document.getElementById("status").innerText = "❌ Ralat! Cuba lagi.");
+
+      form.reset();
+      totalDisplay.innerText = "0";
+    });
+  </script>
+</body>
+</html>
